@@ -1,0 +1,75 @@
+{
+  "model_file": "hf_forensic_lgo3.onnx",
+  "architecture": "StandaloneHFNet x3 (3-Fold LGO Ensemble: 30xSRM + NPR + Laplacian + SE + Rich/Poor Contrast)",
+  "opset": 17,
+  "size_mb": 20.609,
+  "input": {
+    "name": "image_rgb",
+    "shape": [
+      "batch",
+      3,
+      256,
+      256
+    ],
+    "dtype": "float32",
+    "range": "[0, 1]",
+    "preprocess": "aspect-ratio-preserving short-side resize to 256 + center crop 256 (NO stretching, NO mean/std norm)"
+  },
+  "output": {
+    "name": "hf_z",
+    "shape": [
+      "batch",
+      1
+    ],
+    "dtype": "float32",
+    "semantics": "real_val-standardized z-score; higher = more likely AI"
+  },
+  "calibration": {
+    "threshold": 1.31245,
+    "disp_scale": 1.0,
+    "prob_formula": "1 / (1 + exp(-clamp((hf_z - threshold) / disp_scale, -20, 20)))",
+    "calibration_split": "3-fold OOF internal-unseen generators vs real_val (target real_val FPR <= 5%)"
+  },
+  "verified_metrics": {
+    "oof15_auc": 0.7103,
+    "seen_mean_auc": 0.7317,
+    "unseen_mean_auc": 0.5629,
+    "sdxl_auc": 0.5078,
+    "dalle2_auc": 0.618,
+    "real_test_fpr": 0.0653,
+    "handwriting_99_fpr": 0.0,
+    "real_highres_fpr": 0.0312,
+    "joycn_modern_ai_tpr": 0.1491,
+    "jpeg75_dalle2_auc": 0.6538
+  },
+  "onnx_verify": {
+    "max_abs_diff_vs_pytorch": 2.980232238769531e-07,
+    "mean_cpu_ms": 59.6,
+    "samples": {
+      "real_homework.jpg": {
+        "pt_z": -1.53954,
+        "ort_z": -1.53954,
+        "diff": 1e-07,
+        "cpu_ms": 79.4
+      },
+      "ai_midjourney.jpg": {
+        "pt_z": 0.46568,
+        "ort_z": 0.46568,
+        "diff": 2e-07,
+        "cpu_ms": 74.3
+      },
+      "ai_ecommerce.jpg": {
+        "pt_z": 0.70863,
+        "ort_z": 0.70863,
+        "diff": 3e-07,
+        "cpu_ms": 44.2
+      },
+      "real_camera.jpg": {
+        "pt_z": 0.07624,
+        "ort_z": 0.07624,
+        "diff": 1e-07,
+        "cpu_ms": 40.4
+      }
+    }
+  }
+}

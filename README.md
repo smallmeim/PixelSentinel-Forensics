@@ -72,7 +72,9 @@ PixelSentinel-Forensics/
 │   ├── forensic_prompt_engineering_and_sota_training.md       # ⭐ 让AI注意到微观破绽的专用提示词库 + 顶会低算力训练方案调研
 │   ├── opencut_and_text_tampering_forensics.md                # 深度调研：OpenCut 手写字篡改机理与五维鉴别法
 │   ├── detector_bias_and_rdd_debiasing.md                     # 理论与实验：AI 检测器背景复杂度偏差诊断与去偏方案
-│   └── related_works_matrix.md                                # 2024–2026 顶会开源仓库对标矩阵（Benchmark & SOTA）
+│   ├── related_works_matrix.md                                # 2024–2026 顶会开源仓库对标矩阵（Benchmark & SOTA）
+│   ├── vjepa2_dual_stream_forensics.md                        # ⭐ V-JEPA 2 + 遮罩惊讶度 + 独立高频双流（v2）技术报告与全量基准
+│   └── benchmarks/                                            # 27k 跨生成器基准、消融与 OOD 原始 JSON 评测输出
 └── src/
     ├── web_app.py                                             # 🌐 PixelSentinel 独立取证程序后端服务
     ├── universal_forensic_algorithm.py                        # 🧮 UMSF 通用非个例数理与晶格奇偶取证算法（NPR 2x2奇偶破缺 + GGD + 马尔可夫熵）
@@ -81,6 +83,16 @@ PixelSentinel-Forensics/
     │   └── index.html                                         # 🌐 交互式前端界面（内置 API 接入配置栏、六大基准对比、3x局部篡改放大镜）
     ├── local_edit_detector.py                                 # 🎯 局部 AI 改图/涂抹重绘定位器（32x32 滑窗中心-周边差分 + 2D 离轴 FFT 谐波）
     ├── deep_framework_forensics.py                            # 🔬 图片底层物理与生成框架检测（Bayer色散非对称度 + VAE 8x8步长周期）
+    ├── jepa_forensics/                                        # 🚀 V-JEPA 2 + 遮罩惊讶度 + 独立高频 3-Fold LGO 双流鉴伪引擎（v2）
+    │   ├── prepare_split.py                                   #    md5 去重 + dHash≤4 聚簇无泄漏切分（留出 SDXL / DALLE2）
+    │   ├── vjepa2_extractor.py                                #    V-JEPA 2 多阶特征 + 2 组互补 4×4 遮罩预测惊讶度提取
+    │   ├── extract_features.py                                #    全量特征缓存（含增广视图、OOD 与鲁棒性压力测试）
+    │   ├── train_jepa_lgo.py                                  #    Stream A：L8+L16 单位球分块归一化 + SADL 启发正则 3-Fold LGO
+    │   ├── train_hf_lgo.py                                    #    Stream B：30×SRM + NPR + Laplacian + SE + 纹理对比 3-Fold LGO
+    │   ├── fuse_and_eval_v2.py                                #    解耦 OOF 晚期融合（α 与阈值严格在 OOF15 上标定）
+    │   ├── export_hf_onnx.py                                  #    高频分支 3-Fold 集成导出浏览器端 ONNX（opset 17）
+    │   ├── api_server.py                                      #    零依赖 HTTP API 服务（供静态网站可选接入 GPU 深度鉴伪）
+    │   └── predict_jepa.py                                    #    单图/批量 CLI 推理入口
     ├── evaluate_sample.py                                     # 端到端多模态信号 + 去偏评估器
     ├── forensic_prompt_pipeline.py                            # 免训练：自动生成「视觉提示拼图 + 定量信号注入取证 Prompt」
     ├── forensics_toolkit.py                                   # 多维图像取证与去偏诊断工具（输出六合一热力图报告）
@@ -151,6 +163,23 @@ python src/forensics_toolkit.py --image path/to/suspicious_image.jpg --output re
 
 ---
 
+## 🚀 三（补充）、V-JEPA 2 + 高频双流跨生成器鉴伪引擎（v2 · 2026-12 新增）
+
+针对传统 CNN 在 27,092 张跨生成器基准（`AIGC-Detection-Benchmark`）上未见生成器泛化崩盘（平均 AUC 仅 `0.574`、真实照片误报 `37%`）的问题，我们新增了 **V-JEPA 2 早中层（`L8+L16`）+ 真实遮罩预测惊讶度 + 独立高频流（30×SRM + NPR + Laplacian + PatchCraft 纹理对比）** 的 **3-Fold LGO 解耦双流框架**（详见 [`docs/vjepa2_dual_stream_forensics.md`](docs/vjepa2_dual_stream_forensics.md)）：
+
+| 模型 | Seen AUC (15) | **Unseen AUC (`SDXL`/`DALLE2`)** | `real_test` FPR | `handwriting_99` FPR | `JPEG Q=75` Unseen |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| 旧 CNN (`model_v5.onnx`) | 0.456 | 0.574 (0.734 / 0.415) | 0.370 | 0.270 | — |
+| FSD 零样本 (`float32`) | 0.728 | 0.695 (0.633 / 0.758) | 0.520 | — | — |
+| v1 (`Exp1b_sadl0.1`, 含 L24) | 0.9978 | 0.7892 (0.878 / 0.700) | 0.0182 | 0.3600 | 0.6866 |
+| **v2 主融合 (`L8_L16` + HF, `α=0.75`)** | **0.9969** | **0.8296 (0.867 / 0.792)** | 0.0540 | **0.0000** | **0.7263** |
+| **v2 惊讶度融合 (`L8_L16_surp` + HF, `α=0.75`)** | **0.9968** | **0.8430 (0.884 / 0.802)** | 0.0520 | **0.0000** | **0.7508** |
+
+- 高频分支可独立导出为浏览器端 **`hf_forensic_lgo3.onnx`**（3-Fold 集成、opset 17、`handwriting_99` 误报 **0%**）；
+- 完整双流提供零依赖 HTTP API（[`src/jepa_forensics/api_server.py`](src/jepa_forensics/api_server.py)），RTX 5060 单图端到端约 **0.65s**。
+
+---
+
 ## 📚 六、参考与对标开源仓库（2024–2026）
 
 本仓库在架构设计与方法研究上重点参考并致敬以下前沿工作（详细对比见 [`docs/related_works_matrix.md`](docs/related_works_matrix.md)）：
@@ -167,6 +196,11 @@ python src/forensics_toolkit.py --image path/to/suspicious_image.jpg --output re
   - [MrHuan3/MUN](https://github.com/MrHuan3/MUN) *(AAAI 2025)* — 噪声指纹（NoisePrint）+ 双向解码图像篡改定位
   - [Kamichanw/Loupe](https://github.com/Kamichanw/Loupe) *(IJCAI 2025)* — DDL 挑战赛冠军轻量化篡改检测方案
   - *TextSleuth (MIPR 2024)* & *FFDN (ECCV 2024)* — 面向场景文字编辑（Scene Text Editing）与数字文档篡改的可解释检测
+- **世界模型与跨生成器零样本取证**：
+  - [facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) — Meta V-JEPA 2 视频/图像联合嵌入预测世界模型
+  - [zju3dv/SADL](https://github.com/zju3dv/SADL) *(arXiv:2611.21596)* — 面向 JEPA 表征坍塌的供需几何正则化启发来源
+  - *MoE-JEPA (arXiv:2609.16778)* — 语义世界模型先验与高频取证分支融合思路参考
+  - [ductai199x/Forensic-Self-Descriptions-CVPR25](https://github.com/ductai199x/Forensic-Self-Descriptions-CVPR25) *(CVPR 2025)* — 零样本取证自描述（FSD）基线对比
 
 ---
 

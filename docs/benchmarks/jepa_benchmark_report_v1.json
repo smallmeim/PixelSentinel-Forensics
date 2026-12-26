@@ -1,0 +1,1556 @@
+{
+  "split_counts": {
+    "fake_seen_test": 1792,
+    "fake_seen_train": 8301,
+    "fake_seen_val": 1780,
+    "fake_unseen_test": 1668,
+    "real_test": 2038,
+    "real_train": 9474,
+    "real_val": 2030
+  },
+  "has_train_aug": true,
+  "experiments": [
+    {
+      "name": "Exp0a_ZeroShot_Surprise14_Mahal",
+      "threshold": 21.66227,
+      "val_auc": 0.5288,
+      "seen_mean_auc": 0.5256,
+      "unseen_mean_auc": 0.4608,
+      "real_val_fpr": 0.0498,
+      "real_test_fpr": 0.0525,
+      "per_generator": {
+        "ADM": {
+          "n": 126,
+          "auc_vs_real": 0.673,
+          "tpr_at_thr": 0.2143,
+          "is_unseen": false
+        },
+        "BigGAN": {
+          "n": 126,
+          "auc_vs_real": 0.5431,
+          "tpr_at_thr": 0.0556,
+          "is_unseen": false
+        },
+        "CycleGAN": {
+          "n": 125,
+          "auc_vs_real": 0.5465,
+          "tpr_at_thr": 0.016,
+          "is_unseen": false
+        },
+        "GLIDE": {
+          "n": 126,
+          "auc_vs_real": 0.5822,
+          "tpr_at_thr": 0.0476,
+          "is_unseen": false
+        },
+        "GauGAN": {
+          "n": 126,
+          "auc_vs_real": 0.5233,
+          "tpr_at_thr": 0.0476,
+          "is_unseen": false
+        },
+        "Midjourney": {
+          "n": 126,
+          "auc_vs_real": 0.6083,
+          "tpr_at_thr": 0.0794,
+          "is_unseen": false
+        },
+        "ProGAN": {
+          "n": 30,
+          "auc_vs_real": 0.5208,
+          "tpr_at_thr": 0.0333,
+          "is_unseen": false
+        },
+        "SD14": {
+          "n": 126,
+          "auc_vs_real": 0.4885,
+          "tpr_at_thr": 0.0317,
+          "is_unseen": false
+        },
+        "SD15": {
+          "n": 126,
+          "auc_vs_real": 0.5059,
+          "tpr_at_thr": 0.0556,
+          "is_unseen": false
+        },
+        "StarGAN": {
+          "n": 126,
+          "auc_vs_real": 0.4725,
+          "tpr_at_thr": 0.0079,
+          "is_unseen": false
+        },
+        "StyleGAN": {
+          "n": 126,
+          "auc_vs_real": 0.3912,
+          "tpr_at_thr": 0.0159,
+          "is_unseen": false
+        },
+        "StyleGAN2": {
+          "n": 126,
+          "auc_vs_real": 0.4508,
+          "tpr_at_thr": 0.0159,
+          "is_unseen": false
+        },
+        "VQDM": {
+          "n": 126,
+          "auc_vs_real": 0.5491,
+          "tpr_at_thr": 0.0635,
+          "is_unseen": false
+        },
+        "WhichFaceIsReal": {
+          "n": 125,
+          "auc_vs_real": 0.4309,
+          "tpr_at_thr": 0.008,
+          "is_unseen": false
+        },
+        "Wukong": {
+          "n": 126,
+          "auc_vs_real": 0.598,
+          "tpr_at_thr": 0.0635,
+          "is_unseen": false
+        },
+        "DALLE2": {
+          "n": 834,
+          "auc_vs_real": 0.4422,
+          "tpr_at_thr": 0.0252,
+          "is_unseen": true
+        },
+        "SDXL": {
+          "n": 834,
+          "auc_vs_real": 0.4795,
+          "tpr_at_thr": 0.036,
+          "is_unseen": true
+        }
+      },
+      "ood": {
+        "handwriting_99": {
+          "n": 100,
+          "fpr_at_thr": 0.0,
+          "mean_prob": 0.2394
+        },
+        "real_highres": {
+          "n": 64,
+          "fpr_at_thr": 0.0625,
+          "mean_prob": 0.2774
+        },
+        "joycn_modern_ai": {
+          "n": 114,
+          "tpr_at_thr": 0.0088,
+          "mean_prob": 0.2291
+        },
+        "site_samples": {
+          "ai_ecommerce.jpg": {
+            "score": 7.0128,
+            "prob": 0.2183,
+            "pred": "REAL"
+          },
+          "ai_homework.jpg": {
+            "score": 5.8939,
+            "prob": 0.2022,
+            "pred": "REAL"
+          },
+          "ai_midjourney.jpg": {
+            "score": 26.6986,
+            "prob": 0.6079,
+            "pred": "AI"
+          },
+          "ai_street_diffusion.jpg": {
+            "score": 10.0205,
+            "prob": 0.2663,
+            "pred": "REAL"
+          },
+          "real_camera.jpg": {
+            "score": 4.4908,
+            "prob": 0.1832,
+            "pred": "REAL"
+          },
+          "real_homework.jpg": {
+            "score": 6.8127,
+            "prob": 0.2154,
+            "pred": "REAL"
+          }
+        },
+        "user_cat": {
+          "user_cat_clean.png": {
+            "score": 8.7111,
+            "prob": 0.2446,
+            "pred": "REAL"
+          },
+          "user_cat_video_screenshot.png": {
+            "score": 20.0308,
+            "prob": 0.4646,
+            "pred": "REAL"
+          }
+        }
+      },
+      "robustness": {
+        "jpeg75": {
+          "sdxl_auc": 0.5068,
+          "dalle2_auc": 0.4908,
+          "unseen_mean_auc": 0.4988,
+          "real_test_fpr": 0.0475,
+          "handwriting_99_fpr": 0.0
+        },
+        "resize512_jpeg80": {
+          "sdxl_auc": 0.489,
+          "dalle2_auc": 0.4858,
+          "unseen_mean_auc": 0.4874,
+          "real_test_fpr": 0.0525,
+          "handwriting_99_fpr": 0.0
+        }
+      },
+      "disp_scale": 11.486485,
+      "is_logit": false
+    },
+    {
+      "name": "Exp0b_ZeroShot_VJEPA2_PCA256_Mahal",
+      "threshold": 440.422739,
+      "val_auc": 0.5153,
+      "seen_mean_auc": 0.5055,
+      "unseen_mean_auc": 0.4898,
+      "real_val_fpr": 0.0458,
+      "real_test_fpr": 0.0491,
+      "per_generator": {
+        "ADM": {
+          "n": 126,
+          "auc_vs_real": 0.678,
+          "tpr_at_thr": 0.1508,
+          "is_unseen": false
+        },
+        "BigGAN": {
+          "n": 126,
+          "auc_vs_real": 0.5704,
+          "tpr_at_thr": 0.1349,
+          "is_unseen": false
+        },
+        "CycleGAN": {
+          "n": 125,
+          "auc_vs_real": 0.5125,
+          "tpr_at_thr": 0.016,
+          "is_unseen": false
+        },
+        "GLIDE": {
+          "n": 126,
+          "auc_vs_real": 0.8475,
+          "tpr_at_thr": 0.1984,
+          "is_unseen": false
+        },
+        "GauGAN": {
+          "n": 126,
+          "auc_vs_real": 0.3139,
+          "tpr_at_thr": 0.0,
+          "is_unseen": false
+        },
+        "Midjourney": {
+          "n": 126,
+          "auc_vs_real": 0.7014,
+          "tpr_at_thr": 0.1111,
+          "is_unseen": false
+        },
+        "ProGAN": {
+          "n": 30,
+          "auc_vs_real": 0.4217,
+          "tpr_at_thr": 0.0,
+          "is_unseen": false
+        },
+        "SD14": {
+          "n": 126,
+          "auc_vs_real": 0.7933,
+          "tpr_at_thr": 0.0794,
+          "is_unseen": false
+        },
+        "SD15": {
+          "n": 126,
+          "auc_vs_real": 0.782,
+          "tpr_at_thr": 0.0794,
+          "is_unseen": false
+        },
+        "StarGAN": {
+          "n": 126,
+          "auc_vs_real": 0.0809,
+          "tpr_at_thr": 0.0,
+          "is_unseen": false
+        },
+        "StyleGAN": {
+          "n": 126,
+          "auc_vs_real": 0.2288,
+          "tpr_at_thr": 0.0,
+          "is_unseen": false
+        },
+        "StyleGAN2": {
+          "n": 126,
+          "auc_vs_real": 0.2017,
+          "tpr_at_thr": 0.0,
+          "is_unseen": false
+        },
+        "VQDM": {
+          "n": 126,
+          "auc_vs_real": 0.7969,
+          "tpr_at_thr": 0.1587,
+          "is_unseen": false
+        },
+        "WhichFaceIsReal": {
+          "n": 125,
+          "auc_vs_real": 0.0701,
+          "tpr_at_thr": 0.0,
+          "is_unseen": false
+        },
+        "Wukong": {
+          "n": 126,
+          "auc_vs_real": 0.5837,
+          "tpr_at_thr": 0.0714,
+          "is_unseen": false
+        },
+        "DALLE2": {
+          "n": 834,
+          "auc_vs_real": 0.4745,
+          "tpr_at_thr": 0.0096,
+          "is_unseen": true
+        },
+        "SDXL": {
+          "n": 834,
+          "auc_vs_real": 0.5051,
+          "tpr_at_thr": 0.0084,
+          "is_unseen": true
+        }
+      },
+      "ood": {
+        "handwriting_99": {
+          "n": 100,
+          "fpr_at_thr": 0.97,
+          "mean_prob": 0.6737
+        },
+        "real_highres": {
+          "n": 64,
+          "fpr_at_thr": 0.0312,
+          "mean_prob": 0.1988
+        },
+        "joycn_modern_ai": {
+          "n": 114,
+          "tpr_at_thr": 0.0175,
+          "mean_prob": 0.1524
+        },
+        "site_samples": {
+          "ai_ecommerce.jpg": {
+            "score": 196.6604,
+            "prob": 0.1141,
+            "pred": "REAL"
+          },
+          "ai_homework.jpg": {
+            "score": 312.6443,
+            "prob": 0.2546,
+            "pred": "REAL"
+          },
+          "ai_midjourney.jpg": {
+            "score": 165.6322,
+            "prob": 0.0903,
+            "pred": "REAL"
+          },
+          "ai_street_diffusion.jpg": {
+            "score": 198.7385,
+            "prob": 0.1159,
+            "pred": "REAL"
+          },
+          "real_camera.jpg": {
+            "score": 409.8052,
+            "prob": 0.436,
+            "pred": "REAL"
+          },
+          "real_homework.jpg": {
+            "score": 331.4996,
+            "prob": 0.2858,
+            "pred": "REAL"
+          }
+        },
+        "user_cat": {
+          "user_cat_clean.png": {
+            "score": 206.3175,
+            "prob": 0.1226,
+            "pred": "REAL"
+          },
+          "user_cat_video_screenshot.png": {
+            "score": 208.3641,
+            "prob": 0.1244,
+            "pred": "REAL"
+          }
+        }
+      },
+      "robustness": {
+        "jpeg75": {
+          "sdxl_auc": 0.4156,
+          "dalle2_auc": 0.5173,
+          "unseen_mean_auc": 0.4665,
+          "real_test_fpr": 0.05,
+          "handwriting_99_fpr": 0.97
+        },
+        "resize512_jpeg80": {
+          "sdxl_auc": 0.4701,
+          "dalle2_auc": 0.4937,
+          "unseen_mean_auc": 0.4819,
+          "real_test_fpr": 0.0425,
+          "handwriting_99_fpr": 0.85
+        }
+      },
+      "disp_scale": 118.937538,
+      "is_logit": false
+    },
+    {
+      "name": "Exp1a_LinearProbe_wd1e-02",
+      "threshold": 0.30933,
+      "val_auc": 0.992,
+      "seen_mean_auc": 0.9897,
+      "unseen_mean_auc": 0.7377,
+      "real_val_fpr": 0.0424,
+      "real_test_fpr": 0.0353,
+      "per_generator": {
+        "ADM": {
+          "n": 126,
+          "auc_vs_real": 0.9895,
+          "tpr_at_thr": 0.9444,
+          "is_unseen": false
+        },
+        "BigGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9787,
+          "tpr_at_thr": 0.9048,
+          "is_unseen": false
+        },
+        "CycleGAN": {
+          "n": 125,
+          "auc_vs_real": 0.9948,
+          "tpr_at_thr": 0.968,
+          "is_unseen": false
+        },
+        "GLIDE": {
+          "n": 126,
+          "auc_vs_real": 0.997,
+          "tpr_at_thr": 0.9841,
+          "is_unseen": false
+        },
+        "GauGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9913,
+          "tpr_at_thr": 0.9444,
+          "is_unseen": false
+        },
+        "Midjourney": {
+          "n": 126,
+          "auc_vs_real": 0.9782,
+          "tpr_at_thr": 0.8492,
+          "is_unseen": false
+        },
+        "ProGAN": {
+          "n": 30,
+          "auc_vs_real": 0.9946,
+          "tpr_at_thr": 0.9667,
+          "is_unseen": false
+        },
+        "SD14": {
+          "n": 126,
+          "auc_vs_real": 0.9921,
+          "tpr_at_thr": 0.9524,
+          "is_unseen": false
+        },
+        "SD15": {
+          "n": 126,
+          "auc_vs_real": 0.9934,
+          "tpr_at_thr": 0.9683,
+          "is_unseen": false
+        },
+        "StarGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9967,
+          "tpr_at_thr": 0.9921,
+          "is_unseen": false
+        },
+        "StyleGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9952,
+          "tpr_at_thr": 0.9841,
+          "is_unseen": false
+        },
+        "StyleGAN2": {
+          "n": 126,
+          "auc_vs_real": 0.9966,
+          "tpr_at_thr": 0.9921,
+          "is_unseen": false
+        },
+        "VQDM": {
+          "n": 126,
+          "auc_vs_real": 0.9838,
+          "tpr_at_thr": 0.9048,
+          "is_unseen": false
+        },
+        "WhichFaceIsReal": {
+          "n": 125,
+          "auc_vs_real": 0.9854,
+          "tpr_at_thr": 0.904,
+          "is_unseen": false
+        },
+        "Wukong": {
+          "n": 126,
+          "auc_vs_real": 0.9787,
+          "tpr_at_thr": 0.8889,
+          "is_unseen": false
+        },
+        "DALLE2": {
+          "n": 834,
+          "auc_vs_real": 0.6716,
+          "tpr_at_thr": 0.1187,
+          "is_unseen": true
+        },
+        "SDXL": {
+          "n": 834,
+          "auc_vs_real": 0.8039,
+          "tpr_at_thr": 0.2974,
+          "is_unseen": true
+        }
+      },
+      "ood": {
+        "handwriting_99": {
+          "n": 100,
+          "fpr_at_thr": 0.73,
+          "mean_prob": 0.6953
+        },
+        "real_highres": {
+          "n": 64,
+          "fpr_at_thr": 0.1875,
+          "mean_prob": 0.2265
+        },
+        "joycn_modern_ai": {
+          "n": 114,
+          "tpr_at_thr": 0.0,
+          "mean_prob": 0.0056
+        },
+        "site_samples": {
+          "ai_ecommerce.jpg": {
+            "score": -13.5601,
+            "prob": 0.0,
+            "pred": "REAL"
+          },
+          "ai_homework.jpg": {
+            "score": -0.1437,
+            "prob": 0.3886,
+            "pred": "REAL"
+          },
+          "ai_midjourney.jpg": {
+            "score": 1.3549,
+            "prob": 0.7399,
+            "pred": "AI"
+          },
+          "ai_street_diffusion.jpg": {
+            "score": 4.2114,
+            "prob": 0.9802,
+            "pred": "AI"
+          },
+          "real_camera.jpg": {
+            "score": -9.1458,
+            "prob": 0.0001,
+            "pred": "REAL"
+          },
+          "real_homework.jpg": {
+            "score": -13.1689,
+            "prob": 0.0,
+            "pred": "REAL"
+          }
+        },
+        "user_cat": {
+          "user_cat_clean.png": {
+            "score": 1.1705,
+            "prob": 0.7029,
+            "pred": "AI"
+          },
+          "user_cat_video_screenshot.png": {
+            "score": -8.5933,
+            "prob": 0.0001,
+            "pred": "REAL"
+          }
+        }
+      },
+      "robustness": {
+        "jpeg75": {
+          "sdxl_auc": 0.7972,
+          "dalle2_auc": 0.4531,
+          "unseen_mean_auc": 0.6251,
+          "real_test_fpr": 0.0325,
+          "handwriting_99_fpr": 0.71
+        },
+        "resize512_jpeg80": {
+          "sdxl_auc": 0.7848,
+          "dalle2_auc": 0.4768,
+          "unseen_mean_auc": 0.6308,
+          "real_test_fpr": 0.035,
+          "handwriting_99_fpr": 0.73
+        }
+      },
+      "disp_scale": 1.0,
+      "is_logit": true
+    },
+    {
+      "name": "Exp1b_BottleneckMLP_sadl0.0",
+      "threshold": -0.698667,
+      "val_auc": 0.9974,
+      "seen_mean_auc": 0.9972,
+      "unseen_mean_auc": 0.7435,
+      "real_val_fpr": 0.0281,
+      "real_test_fpr": 0.0245,
+      "per_generator": {
+        "ADM": {
+          "n": 126,
+          "auc_vs_real": 0.9961,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "BigGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9965,
+          "tpr_at_thr": 0.9683,
+          "is_unseen": false
+        },
+        "CycleGAN": {
+          "n": 125,
+          "auc_vs_real": 0.9981,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "GLIDE": {
+          "n": 126,
+          "auc_vs_real": 0.9977,
+          "tpr_at_thr": 0.9841,
+          "is_unseen": false
+        },
+        "GauGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9977,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "Midjourney": {
+          "n": 126,
+          "auc_vs_real": 0.9945,
+          "tpr_at_thr": 0.9603,
+          "is_unseen": false
+        },
+        "ProGAN": {
+          "n": 30,
+          "auc_vs_real": 0.9981,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "SD14": {
+          "n": 126,
+          "auc_vs_real": 0.9985,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "SD15": {
+          "n": 126,
+          "auc_vs_real": 0.9964,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "StarGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9991,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "StyleGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9984,
+          "tpr_at_thr": 0.9921,
+          "is_unseen": false
+        },
+        "StyleGAN2": {
+          "n": 126,
+          "auc_vs_real": 0.9991,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "VQDM": {
+          "n": 126,
+          "auc_vs_real": 0.9975,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "WhichFaceIsReal": {
+          "n": 125,
+          "auc_vs_real": 0.9957,
+          "tpr_at_thr": 0.976,
+          "is_unseen": false
+        },
+        "Wukong": {
+          "n": 126,
+          "auc_vs_real": 0.995,
+          "tpr_at_thr": 0.9365,
+          "is_unseen": false
+        },
+        "DALLE2": {
+          "n": 834,
+          "auc_vs_real": 0.6398,
+          "tpr_at_thr": 0.0851,
+          "is_unseen": true
+        },
+        "SDXL": {
+          "n": 834,
+          "auc_vs_real": 0.8472,
+          "tpr_at_thr": 0.2842,
+          "is_unseen": true
+        }
+      },
+      "ood": {
+        "handwriting_99": {
+          "n": 100,
+          "fpr_at_thr": 0.65,
+          "mean_prob": 0.6516
+        },
+        "real_highres": {
+          "n": 64,
+          "fpr_at_thr": 0.2188,
+          "mean_prob": 0.2332
+        },
+        "joycn_modern_ai": {
+          "n": 114,
+          "tpr_at_thr": 0.0,
+          "mean_prob": 0.0006
+        },
+        "site_samples": {
+          "ai_ecommerce.jpg": {
+            "score": -11.1608,
+            "prob": 0.0,
+            "pred": "REAL"
+          },
+          "ai_homework.jpg": {
+            "score": -10.1274,
+            "prob": 0.0001,
+            "pred": "REAL"
+          },
+          "ai_midjourney.jpg": {
+            "score": 0.5792,
+            "prob": 0.7821,
+            "pred": "AI"
+          },
+          "ai_street_diffusion.jpg": {
+            "score": 10.4122,
+            "prob": 1.0,
+            "pred": "AI"
+          },
+          "real_camera.jpg": {
+            "score": -11.3417,
+            "prob": 0.0,
+            "pred": "REAL"
+          },
+          "real_homework.jpg": {
+            "score": -11.7628,
+            "prob": 0.0,
+            "pred": "REAL"
+          }
+        },
+        "user_cat": {
+          "user_cat_clean.png": {
+            "score": -8.6012,
+            "prob": 0.0004,
+            "pred": "REAL"
+          },
+          "user_cat_video_screenshot.png": {
+            "score": -11.6769,
+            "prob": 0.0,
+            "pred": "REAL"
+          }
+        }
+      },
+      "robustness": {
+        "jpeg75": {
+          "sdxl_auc": 0.8129,
+          "dalle2_auc": 0.5576,
+          "unseen_mean_auc": 0.6853,
+          "real_test_fpr": 0.0225,
+          "handwriting_99_fpr": 0.64
+        },
+        "resize512_jpeg80": {
+          "sdxl_auc": 0.815,
+          "dalle2_auc": 0.5622,
+          "unseen_mean_auc": 0.6886,
+          "real_test_fpr": 0.0225,
+          "handwriting_99_fpr": 0.81
+        }
+      },
+      "disp_scale": 1.0,
+      "is_logit": true
+    },
+    {
+      "name": "Exp1b_BottleneckMLP_sadl0.1",
+      "threshold": 0.706389,
+      "val_auc": 0.9981,
+      "seen_mean_auc": 0.9978,
+      "unseen_mean_auc": 0.7892,
+      "real_val_fpr": 0.0202,
+      "real_test_fpr": 0.0182,
+      "per_generator": {
+        "ADM": {
+          "n": 126,
+          "auc_vs_real": 0.9977,
+          "tpr_at_thr": 0.9683,
+          "is_unseen": false
+        },
+        "BigGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9974,
+          "tpr_at_thr": 0.9603,
+          "is_unseen": false
+        },
+        "CycleGAN": {
+          "n": 125,
+          "auc_vs_real": 0.9991,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "GLIDE": {
+          "n": 126,
+          "auc_vs_real": 0.998,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "GauGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9983,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "Midjourney": {
+          "n": 126,
+          "auc_vs_real": 0.9951,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "ProGAN": {
+          "n": 30,
+          "auc_vs_real": 0.998,
+          "tpr_at_thr": 0.9667,
+          "is_unseen": false
+        },
+        "SD14": {
+          "n": 126,
+          "auc_vs_real": 0.999,
+          "tpr_at_thr": 0.9921,
+          "is_unseen": false
+        },
+        "SD15": {
+          "n": 126,
+          "auc_vs_real": 0.9975,
+          "tpr_at_thr": 0.9683,
+          "is_unseen": false
+        },
+        "StarGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9991,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "StyleGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9991,
+          "tpr_at_thr": 0.9921,
+          "is_unseen": false
+        },
+        "StyleGAN2": {
+          "n": 126,
+          "auc_vs_real": 0.9993,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "VQDM": {
+          "n": 126,
+          "auc_vs_real": 0.9982,
+          "tpr_at_thr": 0.9841,
+          "is_unseen": false
+        },
+        "WhichFaceIsReal": {
+          "n": 125,
+          "auc_vs_real": 0.9979,
+          "tpr_at_thr": 0.976,
+          "is_unseen": false
+        },
+        "Wukong": {
+          "n": 126,
+          "auc_vs_real": 0.9929,
+          "tpr_at_thr": 0.9365,
+          "is_unseen": false
+        },
+        "DALLE2": {
+          "n": 834,
+          "auc_vs_real": 0.7001,
+          "tpr_at_thr": 0.0707,
+          "is_unseen": true
+        },
+        "SDXL": {
+          "n": 834,
+          "auc_vs_real": 0.8782,
+          "tpr_at_thr": 0.283,
+          "is_unseen": true
+        }
+      },
+      "ood": {
+        "handwriting_99": {
+          "n": 100,
+          "fpr_at_thr": 0.36,
+          "mean_prob": 0.364
+        },
+        "real_highres": {
+          "n": 64,
+          "fpr_at_thr": 0.2031,
+          "mean_prob": 0.1852
+        },
+        "joycn_modern_ai": {
+          "n": 114,
+          "tpr_at_thr": 0.0,
+          "mean_prob": 0.0022
+        },
+        "site_samples": {
+          "ai_ecommerce.jpg": {
+            "score": -6.7539,
+            "prob": 0.0006,
+            "pred": "REAL"
+          },
+          "ai_homework.jpg": {
+            "score": -4.6767,
+            "prob": 0.0046,
+            "pred": "REAL"
+          },
+          "ai_midjourney.jpg": {
+            "score": 5.1798,
+            "prob": 0.9887,
+            "pred": "AI"
+          },
+          "ai_street_diffusion.jpg": {
+            "score": 6.964,
+            "prob": 0.9981,
+            "pred": "AI"
+          },
+          "real_camera.jpg": {
+            "score": -13.2569,
+            "prob": 0.0,
+            "pred": "REAL"
+          },
+          "real_homework.jpg": {
+            "score": -8.7552,
+            "prob": 0.0001,
+            "pred": "REAL"
+          }
+        },
+        "user_cat": {
+          "user_cat_clean.png": {
+            "score": -2.9127,
+            "prob": 0.0261,
+            "pred": "REAL"
+          },
+          "user_cat_video_screenshot.png": {
+            "score": -10.1226,
+            "prob": 0.0,
+            "pred": "REAL"
+          }
+        }
+      },
+      "robustness": {
+        "jpeg75": {
+          "sdxl_auc": 0.8374,
+          "dalle2_auc": 0.5358,
+          "unseen_mean_auc": 0.6866,
+          "real_test_fpr": 0.0125,
+          "handwriting_99_fpr": 0.35
+        },
+        "resize512_jpeg80": {
+          "sdxl_auc": 0.8182,
+          "dalle2_auc": 0.5286,
+          "unseen_mean_auc": 0.6734,
+          "real_test_fpr": 0.015,
+          "handwriting_99_fpr": 0.63
+        }
+      },
+      "disp_scale": 1.0,
+      "is_logit": true
+    },
+    {
+      "name": "Exp2_DualStream_MoE_JEPA_Fused",
+      "threshold": -0.578656,
+      "val_auc": 0.9968,
+      "seen_mean_auc": 0.9965,
+      "unseen_mean_auc": 0.6564,
+      "real_val_fpr": 0.0241,
+      "real_test_fpr": 0.0201,
+      "per_generator": {
+        "ADM": {
+          "n": 126,
+          "auc_vs_real": 0.9962,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "BigGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9934,
+          "tpr_at_thr": 0.9444,
+          "is_unseen": false
+        },
+        "CycleGAN": {
+          "n": 125,
+          "auc_vs_real": 0.9962,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "GLIDE": {
+          "n": 126,
+          "auc_vs_real": 0.9983,
+          "tpr_at_thr": 0.9921,
+          "is_unseen": false
+        },
+        "GauGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9947,
+          "tpr_at_thr": 0.9603,
+          "is_unseen": false
+        },
+        "Midjourney": {
+          "n": 126,
+          "auc_vs_real": 0.9964,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "ProGAN": {
+          "n": 30,
+          "auc_vs_real": 0.9972,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "SD14": {
+          "n": 126,
+          "auc_vs_real": 0.9985,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "SD15": {
+          "n": 126,
+          "auc_vs_real": 0.9927,
+          "tpr_at_thr": 0.9683,
+          "is_unseen": false
+        },
+        "StarGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9995,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "StyleGAN": {
+          "n": 126,
+          "auc_vs_real": 0.999,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "StyleGAN2": {
+          "n": 126,
+          "auc_vs_real": 0.9993,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "VQDM": {
+          "n": 126,
+          "auc_vs_real": 0.994,
+          "tpr_at_thr": 0.9603,
+          "is_unseen": false
+        },
+        "WhichFaceIsReal": {
+          "n": 125,
+          "auc_vs_real": 0.9974,
+          "tpr_at_thr": 0.984,
+          "is_unseen": false
+        },
+        "Wukong": {
+          "n": 126,
+          "auc_vs_real": 0.9942,
+          "tpr_at_thr": 0.9444,
+          "is_unseen": false
+        },
+        "DALLE2": {
+          "n": 834,
+          "auc_vs_real": 0.5466,
+          "tpr_at_thr": 0.0731,
+          "is_unseen": true
+        },
+        "SDXL": {
+          "n": 834,
+          "auc_vs_real": 0.7663,
+          "tpr_at_thr": 0.3141,
+          "is_unseen": true
+        }
+      },
+      "ood": {
+        "handwriting_99": {
+          "n": 100,
+          "fpr_at_thr": 0.02,
+          "mean_prob": 0.0394
+        },
+        "real_highres": {
+          "n": 64,
+          "fpr_at_thr": 0.2188,
+          "mean_prob": 0.2303
+        },
+        "joycn_modern_ai": {
+          "n": 114,
+          "tpr_at_thr": 0.0088,
+          "mean_prob": 0.0117
+        },
+        "site_samples": {
+          "ai_ecommerce.jpg": {
+            "score": -7.5312,
+            "prob": 0.001,
+            "pred": "REAL"
+          },
+          "ai_homework.jpg": {
+            "score": -7.0938,
+            "prob": 0.0015,
+            "pred": "REAL"
+          },
+          "ai_midjourney.jpg": {
+            "score": 0.75,
+            "prob": 0.7906,
+            "pred": "AI"
+          },
+          "ai_street_diffusion.jpg": {
+            "score": 6.9062,
+            "prob": 0.9994,
+            "pred": "AI"
+          },
+          "real_camera.jpg": {
+            "score": -7.3125,
+            "prob": 0.0012,
+            "pred": "REAL"
+          },
+          "real_homework.jpg": {
+            "score": -7.6562,
+            "prob": 0.0008,
+            "pred": "REAL"
+          }
+        },
+        "user_cat": {
+          "user_cat_clean.png": {
+            "score": -2.75,
+            "prob": 0.1024,
+            "pred": "REAL"
+          },
+          "user_cat_video_screenshot.png": {
+            "score": -7.5938,
+            "prob": 0.0009,
+            "pred": "REAL"
+          }
+        }
+      },
+      "robustness": {
+        "jpeg75": {
+          "sdxl_auc": 0.7258,
+          "dalle2_auc": 0.414,
+          "unseen_mean_auc": 0.5699,
+          "real_test_fpr": 0.025,
+          "handwriting_99_fpr": 0.01
+        },
+        "resize512_jpeg80": {
+          "sdxl_auc": 0.7174,
+          "dalle2_auc": 0.4396,
+          "unseen_mean_auc": 0.5785,
+          "real_test_fpr": 0.01,
+          "handwriting_99_fpr": 0.1
+        }
+      },
+      "disp_scale": 1.0,
+      "is_logit": true
+    },
+    {
+      "name": "Exp2_Branch_JEPA_Only",
+      "threshold": 1.402498,
+      "val_auc": 0.9978,
+      "seen_mean_auc": 0.9975,
+      "unseen_mean_auc": 0.7453,
+      "real_val_fpr": 0.0153,
+      "real_test_fpr": 0.0142,
+      "per_generator": {
+        "ADM": {
+          "n": 126,
+          "auc_vs_real": 0.9972,
+          "tpr_at_thr": 0.9603,
+          "is_unseen": false
+        },
+        "BigGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9968,
+          "tpr_at_thr": 0.9365,
+          "is_unseen": false
+        },
+        "CycleGAN": {
+          "n": 125,
+          "auc_vs_real": 0.9988,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "GLIDE": {
+          "n": 126,
+          "auc_vs_real": 0.9984,
+          "tpr_at_thr": 0.9683,
+          "is_unseen": false
+        },
+        "GauGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9984,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "Midjourney": {
+          "n": 126,
+          "auc_vs_real": 0.9959,
+          "tpr_at_thr": 0.9524,
+          "is_unseen": false
+        },
+        "ProGAN": {
+          "n": 30,
+          "auc_vs_real": 0.9995,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "SD14": {
+          "n": 126,
+          "auc_vs_real": 0.9985,
+          "tpr_at_thr": 0.9762,
+          "is_unseen": false
+        },
+        "SD15": {
+          "n": 126,
+          "auc_vs_real": 0.9951,
+          "tpr_at_thr": 0.9444,
+          "is_unseen": false
+        },
+        "StarGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9997,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "StyleGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9995,
+          "tpr_at_thr": 0.9921,
+          "is_unseen": false
+        },
+        "StyleGAN2": {
+          "n": 126,
+          "auc_vs_real": 0.9993,
+          "tpr_at_thr": 1.0,
+          "is_unseen": false
+        },
+        "VQDM": {
+          "n": 126,
+          "auc_vs_real": 0.9966,
+          "tpr_at_thr": 0.9603,
+          "is_unseen": false
+        },
+        "WhichFaceIsReal": {
+          "n": 125,
+          "auc_vs_real": 0.9957,
+          "tpr_at_thr": 0.952,
+          "is_unseen": false
+        },
+        "Wukong": {
+          "n": 126,
+          "auc_vs_real": 0.9929,
+          "tpr_at_thr": 0.9206,
+          "is_unseen": false
+        },
+        "DALLE2": {
+          "n": 834,
+          "auc_vs_real": 0.633,
+          "tpr_at_thr": 0.0492,
+          "is_unseen": true
+        },
+        "SDXL": {
+          "n": 834,
+          "auc_vs_real": 0.8576,
+          "tpr_at_thr": 0.2194,
+          "is_unseen": true
+        }
+      },
+      "ood": {
+        "handwriting_99": {
+          "n": 100,
+          "fpr_at_thr": 0.14,
+          "mean_prob": 0.1511
+        },
+        "real_highres": {
+          "n": 64,
+          "fpr_at_thr": 0.1719,
+          "mean_prob": 0.1814
+        },
+        "joycn_modern_ai": {
+          "n": 114,
+          "tpr_at_thr": 0.0,
+          "mean_prob": 0.0012
+        },
+        "site_samples": {
+          "ai_ecommerce.jpg": {
+            "score": -8.5,
+            "prob": 0.0001,
+            "pred": "REAL"
+          },
+          "ai_homework.jpg": {
+            "score": -9.0625,
+            "prob": 0.0,
+            "pred": "REAL"
+          },
+          "ai_midjourney.jpg": {
+            "score": -0.6562,
+            "prob": 0.1132,
+            "pred": "REAL"
+          },
+          "ai_street_diffusion.jpg": {
+            "score": 7.4062,
+            "prob": 0.9975,
+            "pred": "AI"
+          },
+          "real_camera.jpg": {
+            "score": -9.625,
+            "prob": 0.0,
+            "pred": "REAL"
+          },
+          "real_homework.jpg": {
+            "score": -10.5625,
+            "prob": 0.0,
+            "pred": "REAL"
+          }
+        },
+        "user_cat": {
+          "user_cat_clean.png": {
+            "score": -1.6484,
+            "prob": 0.0452,
+            "pred": "REAL"
+          },
+          "user_cat_video_screenshot.png": {
+            "score": -9.9375,
+            "prob": 0.0,
+            "pred": "REAL"
+          }
+        }
+      },
+      "robustness": {
+        "jpeg75": {
+          "sdxl_auc": 0.8206,
+          "dalle2_auc": 0.5089,
+          "unseen_mean_auc": 0.6647,
+          "real_test_fpr": 0.015,
+          "handwriting_99_fpr": 0.12
+        },
+        "resize512_jpeg80": {
+          "sdxl_auc": 0.8265,
+          "dalle2_auc": 0.5107,
+          "unseen_mean_auc": 0.6686,
+          "real_test_fpr": 0.01,
+          "handwriting_99_fpr": 0.4
+        }
+      },
+      "disp_scale": 1.0,
+      "is_logit": true
+    },
+    {
+      "name": "Exp2_Branch_HF_SRM_NPR_Only",
+      "threshold": 0.591856,
+      "val_auc": 0.7972,
+      "seen_mean_auc": 0.7792,
+      "unseen_mean_auc": 0.657,
+      "real_val_fpr": 0.0498,
+      "real_test_fpr": 0.052,
+      "per_generator": {
+        "ADM": {
+          "n": 126,
+          "auc_vs_real": 0.8979,
+          "tpr_at_thr": 0.6825,
+          "is_unseen": false
+        },
+        "BigGAN": {
+          "n": 126,
+          "auc_vs_real": 0.6258,
+          "tpr_at_thr": 0.2063,
+          "is_unseen": false
+        },
+        "CycleGAN": {
+          "n": 125,
+          "auc_vs_real": 0.6177,
+          "tpr_at_thr": 0.024,
+          "is_unseen": false
+        },
+        "GLIDE": {
+          "n": 126,
+          "auc_vs_real": 0.9455,
+          "tpr_at_thr": 0.6746,
+          "is_unseen": false
+        },
+        "GauGAN": {
+          "n": 126,
+          "auc_vs_real": 0.4802,
+          "tpr_at_thr": 0.0317,
+          "is_unseen": false
+        },
+        "Midjourney": {
+          "n": 126,
+          "auc_vs_real": 0.8224,
+          "tpr_at_thr": 0.3571,
+          "is_unseen": false
+        },
+        "ProGAN": {
+          "n": 30,
+          "auc_vs_real": 0.4842,
+          "tpr_at_thr": 0.0,
+          "is_unseen": false
+        },
+        "SD14": {
+          "n": 126,
+          "auc_vs_real": 0.9121,
+          "tpr_at_thr": 0.7222,
+          "is_unseen": false
+        },
+        "SD15": {
+          "n": 126,
+          "auc_vs_real": 0.9276,
+          "tpr_at_thr": 0.7698,
+          "is_unseen": false
+        },
+        "StarGAN": {
+          "n": 126,
+          "auc_vs_real": 0.9244,
+          "tpr_at_thr": 0.3571,
+          "is_unseen": false
+        },
+        "StyleGAN": {
+          "n": 126,
+          "auc_vs_real": 0.7603,
+          "tpr_at_thr": 0.1032,
+          "is_unseen": false
+        },
+        "StyleGAN2": {
+          "n": 126,
+          "auc_vs_real": 0.8836,
+          "tpr_at_thr": 0.4365,
+          "is_unseen": false
+        },
+        "VQDM": {
+          "n": 126,
+          "auc_vs_real": 0.6605,
+          "tpr_at_thr": 0.1984,
+          "is_unseen": false
+        },
+        "WhichFaceIsReal": {
+          "n": 125,
+          "auc_vs_real": 0.8326,
+          "tpr_at_thr": 0.112,
+          "is_unseen": false
+        },
+        "Wukong": {
+          "n": 126,
+          "auc_vs_real": 0.9139,
+          "tpr_at_thr": 0.7143,
+          "is_unseen": false
+        },
+        "DALLE2": {
+          "n": 834,
+          "auc_vs_real": 0.6868,
+          "tpr_at_thr": 0.0935,
+          "is_unseen": true
+        },
+        "SDXL": {
+          "n": 834,
+          "auc_vs_real": 0.6272,
+          "tpr_at_thr": 0.1055,
+          "is_unseen": true
+        }
+      },
+      "ood": {
+        "handwriting_99": {
+          "n": 100,
+          "fpr_at_thr": 0.0,
+          "mean_prob": 0.0037
+        },
+        "real_highres": {
+          "n": 64,
+          "fpr_at_thr": 0.0781,
+          "mean_prob": 0.1627
+        },
+        "joycn_modern_ai": {
+          "n": 114,
+          "tpr_at_thr": 0.1228,
+          "mean_prob": 0.206
+        },
+        "site_samples": {
+          "ai_ecommerce.jpg": {
+            "score": 1.0078,
+            "prob": 0.6025,
+            "pred": "AI"
+          },
+          "ai_homework.jpg": {
+            "score": -4.6562,
+            "prob": 0.0052,
+            "pred": "REAL"
+          },
+          "ai_midjourney.jpg": {
+            "score": 0.3047,
+            "prob": 0.4287,
+            "pred": "REAL"
+          },
+          "ai_street_diffusion.jpg": {
+            "score": -1.1641,
+            "prob": 0.1473,
+            "pred": "REAL"
+          },
+          "real_camera.jpg": {
+            "score": -1.5156,
+            "prob": 0.1084,
+            "pred": "REAL"
+          },
+          "real_homework.jpg": {
+            "score": -5.0938,
+            "prob": 0.0034,
+            "pred": "REAL"
+          }
+        },
+        "user_cat": {
+          "user_cat_clean.png": {
+            "score": 0.0898,
+            "prob": 0.3771,
+            "pred": "REAL"
+          },
+          "user_cat_video_screenshot.png": {
+            "score": -0.4609,
+            "prob": 0.2587,
+            "pred": "REAL"
+          }
+        }
+      },
+      "robustness": {
+        "jpeg75": {
+          "sdxl_auc": 0.5734,
+          "dalle2_auc": 0.7743,
+          "unseen_mean_auc": 0.6739,
+          "real_test_fpr": 0.055,
+          "handwriting_99_fpr": 0.0
+        },
+        "resize512_jpeg80": {
+          "sdxl_auc": 0.6175,
+          "dalle2_auc": 0.7585,
+          "unseen_mean_auc": 0.688,
+          "real_test_fpr": 0.045,
+          "handwriting_99_fpr": 0.0
+        }
+      },
+      "disp_scale": 1.0,
+      "is_logit": true
+    }
+  ],
+  "winner": {
+    "key": "Exp1b_sadl0.1",
+    "name": "Exp1b_BottleneckMLP_sadl0.1",
+    "arch": "mlp",
+    "ckpt_path": "C:\\Users\\24718\\WorkBuddy\\2026-12-07-19-02-37\\aigi_v2\\jepa_forensics\\best_jepa_forensic.pt"
+  }
+}
