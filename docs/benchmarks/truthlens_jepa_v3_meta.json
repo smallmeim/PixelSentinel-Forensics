@@ -1,0 +1,165 @@
+{
+  "model_file": "truthlens_jepa_v3.onnx",
+  "model_name": "DINOv2S_L4_L8_L12_bce0.35_kd1.0_s0.1_cKD",
+  "teacher": "V-JEPA 2 ViT-L (L8+L16+MaskedSurprise, 3-Fold LGO, 0.8527 Unseen AUC)",
+  "student_backbone": "facebook/dinov2-small (Apache 2.0, truncated 12 layers) + 3-Fold block_l2 SADL-KD MLP",
+  "quantization": "FP16-storage weights (>=1024 elems) + pure FP32 compute (opset 17 Cast)",
+  "compression_winner": "fp16_weights_fp32_compute",
+  "compression_reason": "No INT8 candidate met strict fidelity gates (valMax<=0.35, valMean<=0.12, flips=0); selected fp16_weights_fp32_compute.",
+  "compression_candidates": [
+    {
+      "name": "int8_pc_all_qint8",
+      "description": "INT8 dynamic per-channel QInt8 (MatMul+Gemm, excl. dynamic attn MatMul)",
+      "size_mb": 28.01,
+      "val50_max_abs_diff": 2.06771,
+      "val50_mean_abs_diff": 0.24407,
+      "probe_max_abs_diff": 0.63823,
+      "probe_flips": 0,
+      "mean_cpu_ms": 95.8
+    },
+    {
+      "name": "int8_pc_backbone_qint8_fp16head",
+      "description": "INT8 dynamic per-channel QInt8 backbone MatMul + FP16-storage MLP/Conv (FP32 compute)",
+      "size_mb": 26.47,
+      "val50_max_abs_diff": 2.00992,
+      "val50_mean_abs_diff": 0.20337,
+      "probe_max_abs_diff": 0.4236,
+      "probe_flips": 0,
+      "mean_cpu_ms": 96.3
+    },
+    {
+      "name": "int8_pc_backbone_quint8_fp16head",
+      "description": "INT8 dynamic per-channel QUInt8 backbone MatMul + FP16-storage MLP/Conv (FP32 compute)",
+      "size_mb": 26.49,
+      "val50_max_abs_diff": 1.83941,
+      "val50_mean_abs_diff": 0.19701,
+      "probe_max_abs_diff": 0.88905,
+      "probe_flips": 0,
+      "mean_cpu_ms": 108.5
+    },
+    {
+      "name": "fp16_weights_fp32_compute",
+      "description": "FP16-storage weights (>=1024 elems) + pure FP32 compute (opset 17 Cast)",
+      "size_mb": 50.41,
+      "val50_max_abs_diff": 0.00742,
+      "val50_mean_abs_diff": 0.00095,
+      "probe_max_abs_diff": 0.00323,
+      "probe_flips": 0,
+      "mean_cpu_ms": 105.0
+    }
+  ],
+  "opset": 17,
+  "size_mb": 50.41,
+  "fp32_size_mb": 100.43,
+  "input": {
+    "name": "image_rgb",
+    "shape": [
+      "batch",
+      3,
+      224,
+      224
+    ],
+    "dtype": "float32",
+    "range": "[0, 1]",
+    "preprocess": "aspect-ratio-preserving short-side resize to 224 + center crop 224 (NO stretching; ImageNet norm baked inside graph)"
+  },
+  "output": {
+    "name": "world_z",
+    "shape": [
+      "batch",
+      1
+    ],
+    "dtype": "float32",
+    "semantics": "real_val-standardized z-score; higher = more likely AI"
+  },
+  "calibration": {
+    "threshold": 1.762885,
+    "disp_scale": 1.0,
+    "prob_formula": "1 / (1 + Math.exp(-Math.max(-20, Math.min(20, (world_z - threshold) / disp_scale))))",
+    "calibration_split": "3-Fold OOF internal-unseen generators vs real_val (target real_val FPR <= 5%)"
+  },
+  "fp32_full_metrics": {
+    "oof15_auc": 0.9114,
+    "seen_mean_auc": 0.9959,
+    "unseen_mean_auc": 0.7733,
+    "sdxl_auc": 0.8254,
+    "dalle2_auc": 0.7212,
+    "real_test_fpr": 0.0481,
+    "handwriting_99_fpr": 0.01,
+    "real_highres_fpr": 0.125,
+    "joycn_modern_ai_tpr": 0.0,
+    "jpeg75_unseen_auc": 0.7225,
+    "resize512_jpeg80_unseen_auc": 0.7344
+  },
+  "onnx_verified": {
+    "sdxl_auc_200": 0.8273,
+    "dalle2_auc_200": 0.7507,
+    "unseen_mean_auc_200": 0.789,
+    "real_test_fpr_200": 0.04,
+    "handwriting_99_fpr": 0.01,
+    "real_highres_fpr": 0.125,
+    "joycn_modern_ai_tpr": 0.0,
+    "max_abs_diff_pt_vs_fp32": 1.1324882507324219e-05,
+    "max_abs_diff_fp32_vs_final": 0.00323,
+    "probe_flips_vs_fp32": 0,
+    "mean_cpu_ms": 107.3,
+    "probes": {
+      "real_homework.jpg": {
+        "pt_z": -0.4756,
+        "fp32_onnx_z": -0.4756,
+        "final_onnx_z": -0.4758,
+        "prob": 0.0963,
+        "pred": "REAL",
+        "cpu_ms": 125.1
+      },
+      "real_camera.jpg": {
+        "pt_z": -0.5864,
+        "fp32_onnx_z": -0.5864,
+        "final_onnx_z": -0.5868,
+        "prob": 0.0871,
+        "pred": "REAL",
+        "cpu_ms": 109.6
+      },
+      "ai_midjourney.jpg": {
+        "pt_z": 2.9015,
+        "fp32_onnx_z": 2.9015,
+        "final_onnx_z": 2.9024,
+        "prob": 0.7576,
+        "pred": "AI",
+        "cpu_ms": 100.4
+      },
+      "ai_ecommerce.jpg": {
+        "pt_z": 0.4057,
+        "fp32_onnx_z": 0.4057,
+        "final_onnx_z": 0.4073,
+        "prob": 0.205,
+        "pred": "REAL",
+        "cpu_ms": 99.7
+      },
+      "ai_street_diffusion.jpg": {
+        "pt_z": 5.6908,
+        "fp32_onnx_z": 5.6908,
+        "final_onnx_z": 5.694,
+        "prob": 0.9808,
+        "pred": "AI",
+        "cpu_ms": 109.1
+      },
+      "user_cat_clean.png": {
+        "pt_z": 0.5479,
+        "fp32_onnx_z": 0.5479,
+        "final_onnx_z": 0.5475,
+        "prob": 0.2287,
+        "pred": "REAL",
+        "cpu_ms": 98.3
+      },
+      "user_cat_video_screenshot.png": {
+        "pt_z": -0.3235,
+        "fp32_onnx_z": -0.3235,
+        "final_onnx_z": -0.3237,
+        "prob": 0.1104,
+        "pred": "REAL",
+        "cpu_ms": 109.0
+      }
+    }
+  }
+}

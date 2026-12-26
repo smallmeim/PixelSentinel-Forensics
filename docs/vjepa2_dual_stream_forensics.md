@@ -58,6 +58,10 @@
 | v2 Stream B（独立 HF 3-Fold） | 0.7103 | 0.7317 | 0.5629 (0.508 / 0.618) | 0.0653 | **0.0000** | **0.0312** | **0.1491** | 0.5836 (0.513 / 0.654) | 0.5924 |
 | **v2 主融合（`L8_L16` + HF, `α=0.75`）** | **0.9081** | 0.9969 | 0.8296 (0.867 / 0.792) | 0.0540 | **0.0000** | 0.2188 | 0.0526 | 0.7263 (0.830 / 0.622) | 0.7303 |
 | **v2 惊讶度融合（`L8_L16_surp` + HF, `α=0.75`）** | 0.8994 | 0.9968 | **0.8430 (0.884 / 0.802)** | 0.0520 | **0.0000** | 0.2656 | 0.1140 | **0.7508 (0.853 / 0.649)** | **0.7515** |
+| **v3 浏览器蒸馏学生（`DINOv2-S cKD`, FP32 全量）** | **0.9114** | 0.9959 | 0.7733 (0.825 / 0.721) | **0.0481** | **0.0100** | **0.1250** | 0.0000 | 0.7225 | 0.7344 |
+| **v3 最终浏览器 ONNX（`truthlens_jepa_v3.onnx`, 50.41 MB）** | — | — | **0.7890 (0.827 / 0.751)**† | **0.0400**† | **0.0100** | **0.1250** | 0.0000 | — | — |
+
+> † 端到端通过真实 `truthlens_jepa_v3.onnx`（FP16 权重存储 + 纯 FP32 计算，opset 17）在 `real_test/SDXL/DALLE2` 各 200 张、`handwriting_99` 100 张、`real_highres` 64 张、`joycn_modern_ai` 114 张（共 878 张）上实测。
 
 ### Stream A 层与归一化消融（3-Fold LGO，严格按 `OOF15` 记录）
 
@@ -74,7 +78,48 @@
 
 ---
 
-## 四、使用方式
+## 四、v3 浏览器原生知识蒸馏（V-JEPA 2 → DINOv2-Small）
+
+> 代码目录：[`src/jepa_forensics/v3_distill/`](../src/jepa_forensics/v3_distill/)  
+> 原始评测输出：[`jepa_v3_distill_report.json`](benchmarks/jepa_v3_distill_report.json)、[`truthlens_jepa_v3_meta.json`](benchmarks/truthlens_jepa_v3_meta.json)
+
+为了在不依赖 GPU 服务端的情况下替代旧 CNN (`aigi_hybrid_net.onnx`) 并消除前端「双模型对照」冗余，我们将 `V-JEPA 2 (L8+L16+Surprise)` 3 折教师模型的 **连续实值 z 分数** 直接蒸馏到 Apache 2.0 协议的 **`facebook/dinov2-small`**（提取 `L4/L8/L12` 的 `mean + std + CLS` = 3,456 维，同样采用 `block_l2` 单位球归一化与 3-Fold LGO `BottleneckMLP`）：
+
+- **损失函数**：`w_bce * BCEWithLogits + w_kd * SmoothL1Loss(logit, clamp(z_teacher_fold, -6, 10)) + 0.1 * sadl_inspired_reg(z)`（保留教师连续排序几何，避免 sigmoid 饱和）。
+- **零泄漏选模规则**：仅在 `w_kd > 0` 的候选中按 **`distill_score = 0.65 * OOF15_AUC + 0.35 * OOF15_Spearman`** 选优（全程不偷看 `SDXL`、`DALLE2` 或任何 OOD 集）。
+
+### 连续直通 logit 蒸馏消融（3-Fold LGO）
+
+| 配置 | `OOF15` | `Spearman` | `DScore` | `SDXL` | `DALLE2` | `UNSEEN` | `jpg75` | `hwFPR` | `hrFPR` | `joyTPR` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `L4_L8_L12 \| bce=0.0 \| kd=1.0 \| s=0.1` | 0.9137 | 0.8503 | 0.8915 | 0.8271 | 0.7202 | 0.7736 | 0.7195 | 0.010 | 0.125 | 0.000 |
+| `L4_L8_L12 \| bce=0.15 \| kd=1.0 \| s=0.1` | 0.9138 | 0.8481 | 0.8908 | 0.8245 | 0.7445 | 0.7845 | 0.7296 | 0.010 | 0.125 | 0.009 |
+| **`L4_L8_L12 \| bce=0.35 \| kd=1.0 \| s=0.1` (严格选中)** | 0.9114 | 0.8561 | **0.8921** | 0.8254 | 0.7212 | 0.7733 | 0.7225 | **0.010** | **0.125** | 0.000 |
+| `L4_L8 \| bce=0.0 \| kd=1.0 \| s=0.1`（注） | 0.8955 | **0.8630** | 0.8841 | **0.8593** | 0.7329 | **0.7961** | 0.7071 | **0.000** | 0.172 | 0.018 |
+| `L4_L8 \| bce=0.15 \| kd=1.0 \| s=0.1` | 0.8975 | 0.8513 | 0.8813 | 0.8234 | 0.7300 | 0.7767 | 0.7035 | **0.000** | 0.141 | 0.018 |
+| `L4_L8_L12 \| bce=1.0 \| kd=0.0 \| s=0.1`（无蒸馏对照） | **0.9347** | 0.8084 | 0.8905 | 0.8281 | 0.6510 | 0.7396 | 0.6823 | 0.060 | 0.141 | 0.000 |
+
+- **蒸馏收益显著**：相比无蒸馏对照（`kd=0.0`），选中模型在 `DALLE2` 上提升 **`+7.0` 点**、`UNSEEN` 提升 **`+3.4` 点**、`JPEG Q=75` 提升 **`+4.0` 点**、`handwriting_99` 误报从 `6%` 降至 **`1%`**。
+- **注**：`L4_L8 | bce=0.0 | kd=1.0` 在盲测 `UNSEEN` 上更高（`0.7961`），但我们严格遵循无泄漏选模规则保留 `DScore` 最高的 `L4_L8_L12 | bce=0.35 | kd=1.0`（且其 `hrFPR=0.125` 与 `jpg75=0.7225` 也更优）。
+- **单模型更简洁**：实验验证将 `v3` 与 `Stream B` 晚期融合反而使 `UNSEEN` 从 `0.7733` 降至 `0.7493`，因此浏览器端仅部署 **单一统一的 `truthlens_jepa_v3.onnx`**。
+
+### ONNX 压缩保真度对比（严格在 50 张 `real_val` + 7 张探针上对比 FP32 ONNX）
+
+早期朴素动态 INT8（`per_channel=False`）误量化了 24 个注意力动态 `MatMul` 和 9 个敏感 `BottleneckMLP` `Gemm`，导致最大误差 `1.51` 并翻转了两张探针。改为排除动态注意力节点并对比 4 种保真方案（阈值门禁：`valMax ≤ 0.35`、`valMean ≤ 0.12`、`flips = 0`）：
+
+| 压缩方案 | 体积 | `real_val(50)` Max | `real_val(50)` Mean | Probe Max | Probe 翻转 | CPU 均值 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `int8_pc_all_qint8` | 28.01 MB | 2.0677 | 0.2441 | 0.6382 | 0 | 95.8 ms |
+| `int8_pc_backbone_qint8_fp16head` | 26.47 MB | 2.0099 | 0.2034 | 0.4236 | 0 | 96.3 ms |
+| `int8_pc_backbone_quint8_fp16head` | 26.49 MB | 1.8394 | 0.1970 | 0.8890 | 0 | 108.5 ms |
+| **`fp16_weights_fp32_compute` (选中)** | **50.41 MB** | **0.0074** | **0.0009** | **0.0032** | **0** | **105.0 ms** |
+
+- 最终导出 `truthlens_jepa_v3.onnx`（opset 17，FP16 存储权重 + 前置 `Cast` 保持全图 FP32 计算，零外置 `.data` 文件，完全兼容 `onnxruntime-web 1.20.1` WASM）；`onnx.checker.check_model` 通过，与 PyTorch 最大误差 `1.13e-5`，与 FP32 ONNX 最大误差 `0.00323`（**零翻转**），CPU 推理耗时 **107.3 ms**。
+- 校准参数（`real_val` 3-Fold OOF `FPR ≤ 5%`）：`threshold = 1.762885`，`disp_scale = 1.0`。
+
+---
+
+## 五、使用方式
 
 ```bash
 # 1. 单图/批量 CLI 推理（需本地 GPU + 权重）
@@ -83,8 +128,10 @@ python src/jepa_forensics/predict_jepa.py --ckpt best_jepa_v2_surp_dual.pt photo
 # 2. 启动零依赖 HTTP API 服务（供静态网站可选接入）
 python src/jepa_forensics/api_server.py --ckpt best_jepa_v2_surp_dual.pt --host 127.0.0.1 --port 8788
 
-# 3. 导出浏览器端高频分支 ONNX（3-Fold 集成，opset 17）
-python src/jepa_forensics/export_hf_onnx.py
+# 3. 复现 v3 蒸馏与导出浏览器端 truthlens_jepa_v3.onnx
+python src/jepa_forensics/v3_distill/extract_dinov2.py
+python src/jepa_forensics/v3_distill/train_distill_v3.py
+python src/jepa_forensics/v3_distill/export_v3_onnx.py
 ```
 
 ### API 返回示例（`POST /api/analyze`）
@@ -104,8 +151,8 @@ python src/jepa_forensics/export_hf_onnx.py
 
 ---
 
-## 五、已知局限与后续方向
+## 六、已知局限与后续方向
 
-1. **现代高分 AI 数据缺口**：`genimage_hf` 以 256/512 旧时代生成器为主，因此 `joycn_modern_ai` 召回仍偏低（11.4%）、`real_highres` 误报偏高（21.9%~26.6%）；后续需补充 SD3 / Flux / DALL·E 3 / 现代商品 AI 与等量高清真实拍摄。
+1. **现代高分 AI 数据缺口**：`genimage_hf` 以 256/512 旧时代生成器为主，因此 `joycn_modern_ai` 召回仍偏低（v2 为 11.4%，v3 为 0.0%）、`real_highres` 误报仍需压降（v2 为 21.9%~26.6%，v3 已降至 12.5%）；后续需补充 SD3 / Flux / DALL·E 3 / 现代商品 AI 与等量高清真实拍摄。
 2. **SADL 区分说明**：本实现中的 `sadl_inspired_reg` 是受孙俊涵 `SADL` 论文启发的轻量瓶颈方差+协方差去相关正则，并非其世界模型原版 `CanonicalCapacityMatching`。
-3. **部署分层**：`V-JEPA 2 ViT-L`（1.3 GB）需运行在 GPU 服务端（RTX 5060 单图 ~0.65s），纯浏览器端可免费部署导出的轻量高频分支 `hf_forensic_lgo3.onnx` + 现有 `aigi_hybrid_net.onnx` + 6 步纯 JS 取证检查，并在有服务端时无缝切换双流深度模式。
+3. **部署分层**：纯浏览器端现仅需部署单一统一的 **`truthlens_jepa_v3.onnx`**（50.41 MB，完全替换旧 CNN `aigi_hybrid_net.onnx` 与双模型对照 UI）+ 5 步纯 JS 物理检查；有本地 GPU 时可通过折叠的可选 API 槽位接入完整 `V-JEPA 2 ViT-L + 惊讶度 + 高频` 双流服务（`api_server.py`，RTX 5060 单图 ~0.65s）。
