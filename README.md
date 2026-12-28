@@ -97,6 +97,11 @@ PixelSentinel-Forensics/
     │       ├── extract_dinov2.py                              #    DINOv2-Small 多层（L4/L8/L12）特征缓存提取
     │       ├── train_distill_v3.py                            #    连续直通 logit 蒸馏（SmoothL1 + SADL 启发正则，3-Fold LGO）
     │       └── export_v3_onnx.py                              #    保真度门控压缩导出单一浏览器 ONNX（FP16 存储 + FP32 计算）
+    │   └── v4_modern/                                         # 🚀 v4 2026 现代生成器扩展（Qwen-Image + GPT-Image-2.5 + OpenImages-HR）
+    │       ├── prepare_v4_data.py                             #    分片断点下载、高分实拍配平、md5+dHash 零泄漏切分
+    │       ├── extract_v4_features.py                         #    增量提取 V-JEPA 2 + DINOv2-Small（分辨率/压缩对齐增广）
+    │       ├── train_v4_pipeline.py                           #    3-Fold LGO-17 教师训练 + 锚定连续直通蒸馏
+    │       └── export_v4_onnx.py                              #    导出 truthlens_jepa_v4.onnx（50.41 MB）并端到端实测
     ├── evaluate_sample.py                                     # 端到端多模态信号 + 去偏评估器
     ├── forensic_prompt_pipeline.py                            # 免训练：自动生成「视觉提示拼图 + 定量信号注入取证 Prompt」
     ├── forensics_toolkit.py                                   # 多维图像取证与去偏诊断工具（输出六合一热力图报告）
@@ -180,8 +185,11 @@ python src/forensics_toolkit.py --image path/to/suspicious_image.jpg --output re
 | **v2 惊讶度融合 (`L8_L16_surp` + HF, `α=0.75`)** | **0.9968** | **0.8430 (0.884 / 0.802)** | 0.0520 | **0.0000** | **0.7508** |
 | **v3 浏览器蒸馏 (`DINOv2-S`, FP32 全量)** | **0.9959** | **0.7733 (0.825 / 0.721)** | **0.0481** | **0.0100** | **0.7225** |
 | **v3 浏览器 ONNX (`truthlens_jepa_v3.onnx`, 50.41 MB)** | — | **0.7890 (0.827 / 0.751)**† | **0.0400**† | **0.0100** | — |
+| **v4 教师 (`V-JEPA 2 LGO-17`, GPU)** | **0.9946** | **0.8554 (0.896 / 0.815)** | **0.0427** | 0.0700 | **0.7869** |
+| **v4 浏览器 ONNX (`truthlens_jepa_v4.onnx`, 50.41 MB)** | — | **0.8083 (0.871 / 0.746)**‡ | **0.0500**‡ | **0.0300** | **0.8155** (FP32) |
 
-> † `truthlens_jepa_v3.onnx`（FP16 权重存储 + 纯 FP32 计算，opset 17，单文件无外置权重，CPU 均值 **107.3 ms**）已在 878 张图像上端到端实测验证（其中 `real_test` / `SDXL` / `DALLE2` 各抽样 200 张，`handwriting_99` 全量 100 张，`real_highres` 全量 64 张误报 **12.5%**，`joycn_modern_ai` 全量 114 张检出仍为 `0%`）。
+> † `truthlens_jepa_v3.onnx` 在 878 张图像上端到端实测（`OpenImages_HR` 误报 `10.4%`，`GPT-Image2` AUC `0.564`，`NanoBanana2` AUC `0.572`，`joycn_modern_ai` 检出 `0.0%`）。  
+> ‡ `truthlens_jepa_v4.onnx`（新增 **Qwen-Image** + **2026 `GPT-Image-2.5`** + **2020 年前 `OpenImages_HR`** 训练，FP16 权重存储 + 纯 FP32 计算，opset 17，单文件 50.41 MB）在 1,478 张图像上端到端实测：**2026 盲测 `GPT-Image2` AUC `0.8685`（+30.5 点）、`NanoBanana2` AUC `0.8566`（+28.4 点）、`joycn_modern_ai` 检出 `51.8%`（+51.8 点）、`OpenImages_HR` 误报降至 `5.0%`（减半）**；详见 [`docs/vjepa2_dual_stream_forensics.md`](docs/vjepa2_dual_stream_forensics.md)。
 
 - **浏览器原生单模型部署**：`v3` 将 `V-JEPA 2` 教师模型（1.3 GB）的连续分数分布蒸馏至轻量 `DINOv2-Small`，可直接替代旧 CNN 与双模型对照结构；
 - **可选 GPU 服务端深度模式**：[`src/jepa_forensics/api_server.py`](src/jepa_forensics/api_server.py) 提供零依赖 HTTP API（RTX 5060 单图约 **0.65s**），运行完整 `V-JEPA 2 + 惊讶度 + 高频` 双流（`Unseen AUC 0.8430`）。
