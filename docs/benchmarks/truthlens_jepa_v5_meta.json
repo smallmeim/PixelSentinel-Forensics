@@ -1,0 +1,248 @@
+{
+  "model_file": "truthlens_jepa_v5.onnx",
+  "model_name": "DINOv2S_v5_L4_L8_soup|bce=1.0|kd=0.0",
+  "teacher": "V-JEPA 2 ViT-L (L8+L16+MaskedSurprise, 3-Fold LGO-17, GenImage + QwenImage + GPT-Image-2.5 + OpenImages_HR)",
+  "student_backbone": "facebook/dinov2-small (Apache 2.0, truncated 8 layers L4+L8, LP-FT LoRA r=8 Model Soup merged) + 3-Fold block_l2 SADL-KD MLP",
+  "quantization": "FP16-storage weights (>=1024 elems) + pure FP32 compute (opset 17 Cast)",
+  "compression_winner": "fp16_weights_fp32_compute",
+  "opset": 17,
+  "size_mb": 34.24,
+  "fp32_size_mb": 68.2,
+  "input": {
+    "name": "image_rgb",
+    "shape": [
+      "batch",
+      3,
+      224,
+      224
+    ],
+    "dtype": "float32",
+    "range": "[0, 1]",
+    "preprocess": "aspect-ratio-preserving short-side resize to 224 + center crop 224 (NO stretching; ImageNet norm baked inside graph)"
+  },
+  "output": {
+    "name": "world_z",
+    "shape": [
+      "batch",
+      1
+    ],
+    "dtype": "float32",
+    "semantics": "combined real_val-standardized z-score; higher = more likely AI"
+  },
+  "calibration": {
+    "threshold": 2.012185,
+    "disp_scale": 1.0,
+    "prob_formula": "1 / (1 + Math.exp(-Math.max(-20, Math.min(20, (world_z - threshold) / disp_scale))))",
+    "calibration_split": "3-Fold OOF internal-unseen 17 generators vs combined real_val (GenImage + OpenImages_HR + DailyBench_Real512, FPR <= 5%)"
+  },
+  "lora_folds": [
+    {
+      "fold": 0,
+      "held_out": [
+        "ADM",
+        "Midjourney",
+        "BigGAN",
+        "StyleGAN",
+        "VQDM",
+        "QwenImage"
+      ],
+      "lp_warmup_val_auc": 0.7925,
+      "epoch0_val_auc": 0.792,
+      "best_val_auc": 0.8063,
+      "best_epoch": 2,
+      "elapsed_s": 1228.8
+    },
+    {
+      "fold": 1,
+      "held_out": [
+        "GLIDE",
+        "SD14",
+        "CycleGAN",
+        "StyleGAN2",
+        "WhichFaceIsReal",
+        "GPTImage25"
+      ],
+      "lp_warmup_val_auc": 0.8131,
+      "epoch0_val_auc": 0.8144,
+      "best_val_auc": 0.8144,
+      "best_epoch": 0,
+      "elapsed_s": 1324.6
+    },
+    {
+      "fold": 2,
+      "held_out": [
+        "SD15",
+        "Wukong",
+        "GauGAN",
+        "ProGAN",
+        "StarGAN"
+      ],
+      "lp_warmup_val_auc": 0.9603,
+      "epoch0_val_auc": 0.9604,
+      "best_val_auc": 0.9658,
+      "best_epoch": 1,
+      "elapsed_s": 1436.7
+    }
+  ],
+  "fp32_full_metrics": {
+    "name": "DINOv2S_v5_L4_L8_soup|bce=1.0|kd=0.0",
+    "threshold": 2.012185,
+    "disp_scale": 1.0,
+    "oof17_auc": 0.8618,
+    "oof_qwenimage_auc": 0.8682,
+    "oof_gptimage25_auc": 0.821,
+    "seen17_vs_all_real_auc": 0.995,
+    "real_val_fpr": 0.0498,
+    "real_test_fpr": 0.0417,
+    "openimages_hr_test_fpr": 0.0632,
+    "sdxl_auc": 0.8788,
+    "dalle2_auc": 0.7327,
+    "legacy_unseen_mean_auc": 0.8057,
+    "gpt_image2_vs_oi_hr_auc": 0.8783,
+    "gpt_image2_vs_real_test_auc": 0.8939,
+    "gpt_image2_tpr": 0.5748,
+    "nanobanana2_vs_oi_hr_auc": 0.8683,
+    "nanobanana2_vs_real_test_auc": 0.8839,
+    "nanobanana2_tpr": 0.5837,
+    "modern_blind_mean_vs_oi_auc": 0.8733,
+    "handwriting_99_fpr": 0.03,
+    "real_highres_fpr": 0.4375,
+    "joycn_modern_ai_tpr": 0.5351,
+    "robustness": {
+      "jpeg75": {
+        "sdxl_vs_real_test": 0.8518,
+        "dalle2_vs_real_test": 0.6839,
+        "legacy_unseen_mean": 0.7678,
+        "gpt_image2_vs_oi_hr": 0.883,
+        "nanobanana2_vs_oi_hr": 0.8726,
+        "modern_blind_mean_vs_oi": 0.8778
+      },
+      "resize512_jpeg80": {
+        "sdxl_vs_real_test": 0.8765,
+        "dalle2_vs_real_test": 0.6908,
+        "legacy_unseen_mean": 0.7836,
+        "gpt_image2_vs_oi_hr": 0.8792,
+        "nanobanana2_vs_oi_hr": 0.8665,
+        "modern_blind_mean_vs_oi": 0.8729
+      }
+    },
+    "probes": {
+      "site_samples": {
+        "ai_midjourney.jpg": {
+          "z": 2.4785,
+          "prob": 0.6145,
+          "pred": "AI"
+        },
+        "ai_street_diffusion.jpg": {
+          "z": 3.6782,
+          "prob": 0.8411,
+          "pred": "AI"
+        },
+        "real_camera.jpg": {
+          "z": -0.9389,
+          "prob": 0.0497,
+          "pred": "REAL"
+        },
+        "real_homework.jpg": {
+          "z": -1.0108,
+          "prob": 0.0464,
+          "pred": "REAL"
+        }
+      },
+      "user_cat": {
+        "user_cat_clean.png": {
+          "z": 1.6456,
+          "prob": 0.4094,
+          "pred": "REAL"
+        },
+        "user_cat_video_screenshot.png": {
+          "z": 0.5153,
+          "prob": 0.1829,
+          "pred": "REAL"
+        }
+      }
+    },
+    "oof17_spearman": 0.793,
+    "distill_score": 0.8377,
+    "w_bce": 1.0,
+    "w_kd": 0.0,
+    "fold_val_aucs": [
+      0.8143,
+      0.8464,
+      0.9695
+    ]
+  },
+  "onnx_verified": {
+    "sdxl_auc_200": 0.9177,
+    "dalle2_auc_200": 0.7685,
+    "legacy_unseen_mean_auc_200": 0.8431,
+    "gpt_image2_vs_oi_hr_auc_200": 0.8738,
+    "gpt_image2_vs_real_test_auc_200": 0.9102,
+    "gpt_image2_tpr_200": 0.565,
+    "nanobanana2_vs_oi_hr_auc_200": 0.858,
+    "nanobanana2_vs_real_test_auc_200": 0.8916,
+    "nanobanana2_tpr_200": 0.565,
+    "modern_blind_mean_vs_oi_auc_200": 0.8659,
+    "real_test_fpr_200": 0.025,
+    "openimages_hr_test_fpr_200": 0.065,
+    "handwriting_99_fpr": 0.03,
+    "real_highres_fpr": 0.4375,
+    "joycn_modern_ai_tpr": 0.5526,
+    "real_val50_max_abs_diff": 0.00457,
+    "real_val50_mean_abs_diff": 0.00104,
+    "max_abs_diff_pt_vs_fp32": 6.318092346191406e-06,
+    "max_abs_diff_fp32_vs_final": 0.00222,
+    "probe_flips_vs_fp32": 0,
+    "mean_cpu_ms": 497.7,
+    "probes": {
+      "real_homework.jpg": {
+        "pt_z": -1.0068,
+        "fp32_onnx_z": -1.0068,
+        "final_onnx_z": -1.0069,
+        "prob": 0.0466,
+        "pred": "REAL",
+        "cpu_ms": 350.4
+      },
+      "real_camera.jpg": {
+        "pt_z": -0.9492,
+        "fp32_onnx_z": -0.9492,
+        "final_onnx_z": -0.9494,
+        "prob": 0.0492,
+        "pred": "REAL",
+        "cpu_ms": 560.9
+      },
+      "ai_midjourney.jpg": {
+        "pt_z": 2.5052,
+        "fp32_onnx_z": 2.5052,
+        "final_onnx_z": 2.5037,
+        "prob": 0.6205,
+        "pred": "AI",
+        "cpu_ms": 528.8
+      },
+      "ai_street_diffusion.jpg": {
+        "pt_z": 3.6762,
+        "fp32_onnx_z": 3.6762,
+        "final_onnx_z": 3.6784,
+        "prob": 0.8411,
+        "pred": "AI",
+        "cpu_ms": 675.6
+      },
+      "user_cat_clean.png": {
+        "pt_z": 1.6222,
+        "fp32_onnx_z": 1.6222,
+        "final_onnx_z": 1.6224,
+        "prob": 0.4038,
+        "pred": "REAL",
+        "cpu_ms": 388.8
+      },
+      "user_cat_video_screenshot.png": {
+        "pt_z": 0.5007,
+        "fp32_onnx_z": 0.5007,
+        "final_onnx_z": 0.5006,
+        "prob": 0.1807,
+        "pred": "REAL",
+        "cpu_ms": 481.9
+      }
+    }
+  }
+}
