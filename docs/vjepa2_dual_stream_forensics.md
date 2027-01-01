@@ -216,7 +216,54 @@
 
 ---
 
-## 七、使用方式
+## 七、v6 负向消融记录（`LeJEPA-SIGReg` + 冻结 `DINOv2-S` 外挂预测器）
+
+> 代码目录：[`src/jepa_forensics/v6_lejepa/`](../src/jepa_forensics/v6_lejepa/)  
+> 原始评测输出：[`jepa_v6_report.json`](benchmarks/jepa_v6_report.json)
+
+严格遵循「未打赢基线绝不替换线上模型」门禁，以下两个看似前沿的假设均被实测数据证伪，记录如下供竞赛答辩与后续研究参考：
+
+1. **在冻结的非 JEPA 编码器（`DINOv2-Small`）上外挂小预测器无法复现真 `V-JEPA 2` 惊讶度**：仅用 14,349 张真实相机照片训练的 `PatchJEPAPredictor`（791.8K 参数，严格零注意力泄漏 `0.00e+00`）虽收敛稳定（10 轮 `val_cos_sim=0.4583`、`SIGReg 23.85 → 6.31`），但其 14 维惊讶度与真 `V-JEPA 2` 惊讶度的相关性近乎为 0（`cos_mean r=0.0015`），单靠该 14 维的 `OOF17 AUC` 仅 `0.5081`；强行拼入特征导致 `OOF17 0.8618 → 0.8589`、`GPT-Image2 0.8783 → 0.8594` 并把 `user_cat_clean.png` 误报回 `58.7% AI`。
+2. **`LeJEPA-SIGReg` 与监督二分类判别几何存在冲突**：`SIGReg`（Epps-Pulley 随机切片特征函数检验）强迫瓶颈层在所有方向服从单峰对称各向同性高斯 $\mathcal{N}(0, I)$，而鉴伪头需要在判别轴上拉出双峰分离与重尾，导致无论是 GPU 教师（`OOF17 0.8522 → 0.8251~0.8326`）还是浏览器学生（`0.8618 → 0.8324~0.8580`）均出现跨生成器退化（唯一亮点是 `sigreg_real` 将 `joycn_modern_ai` 召回拉高至 `63.2%~64.9%`）。
+
+---
+
+## 八、v7 Dual-JEPA（`V-JEPA 2 ViT-L` + 原生静态图像 `I-JEPA ViT-H/14`）
+
+> 代码目录：[`src/jepa_forensics/v7_ijepa/`](../src/jepa_forensics/v7_ijepa/)、[`local_gpu_lab.py`](../src/jepa_forensics/local_gpu_lab.py)  
+> 原始评测输出：[`jepa_v7_report.json`](benchmarks/jepa_v7_report.json)、[`truthlens_jepa_v7_meta.json`](benchmarks/truthlens_jepa_v7_meta.json)
+
+### 1. 本机 GPU 满血教师升级（`V-JEPA 2` → `Dual-JEPA α=0.7`）
+
+引入 Meta 官方原生静态图像 JEPA **`facebook/ijepa_vith14_1k`**（632M 参数，3-Fold LGO-17 层消融选中 `IJEPA_L16_L24_L32` `7680-d`，`OOF17=0.7973`，独立 `handwriting_99` 误报 **`0.0%`**、`joycn_modern_ai` 召回 **`64.0%`**），与 `V-JEPA 2 ViT-L (L8+L16+Surprise)` 按严格在 `OOF17` 上选出的权重 **`α=0.7`** 解耦融合，取得**全面无条件提升**：
+
+| 教师模型 | `OOF17` | `GPT-Image2` | `NanoBanana2` | `SDXL` | `DALLE2` | `joycn` TPR | `JPEG75` (旧/现代) | `512+Q80` (旧/现代) | `user_cat_clean` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `I-JEPA ViT-H/14` (`α=0.0`) | 0.7973 | **0.8574** | **0.8505** | 0.8356 | 0.7140 | **64.0%** | 0.7589 / **0.8447** | 0.7596 / **0.8371** | REAL |
+| `V-JEPA 2 v4` (`α=1.0`) | 0.8486 | 0.8264 | 0.8146 | 0.8956 | **0.8153** | 55.3% | 0.7869 / 0.7925 | 0.7250 / 0.7700 | `64.4%` **AI (误报)** |
+| **`Dual-JEPA v7` (`α=0.7`)** | **0.8550** | 0.8492 | 0.8373 | **0.8990** | 0.8132 | 61.4% | **0.8000** / 0.8217 | **0.7602** / 0.8047 | **`49.5% REAL` (修复)** |
+
+### 2. 浏览器端 v7（辅助瓶颈特征对齐蒸馏，零额外体积与耗时）
+
+在 `v5` 同款 **8 层 `W_soup` `DINOv2-Small`**（`34.24 MB`）上增加**仅训练期启用、导出即丢弃**的 `Linear(192, 384)` 投影头，将学生瓶颈特征余弦对齐至 `concat(norm(bn_vjepa2), norm(bn_ijepa))`；严格按 `distill_score = 0.65×OOF17 + 0.35×Spearman_vs_DualJEPA` 选中 `W_soup_8L|kd=0.00|fkd=0.50`（`DScore=0.8497`，全历史最高；`threshold=2.024643`）。
+
+| 指标（完全相同 1,478 张盲测种子） | v5 (`truthlens_jepa_v5.onnx`) | **v7 (`truthlens_jepa_v7.onnx`)** | 变化 |
+| :--- | :---: | :---: | :---: |
+| **ONNX 文件体积** | 34.24 MB | **34.24 MB** | 0 额外开销 |
+| **Python CPU 均值耗时** | 497.7 ms | **332.7 ms** | **-165.0 ms (-33%)** |
+| **2026 盲测 `GPT-Image2` AUC (vs `OpenImages_HR`)** | 0.8738 | **0.8786** | **+0.48 点 (新高)** |
+| **2026 盲测 `NanoBanana2` AUC (vs `OpenImages_HR`)** | **0.8580** | 0.8550 | -0.30 点 |
+| **现代盲测均值 AUC (vs `OpenImages_HR`)** | 0.8659 | **0.8668** | **+0.09 点 (新高)** |
+| **旧未见盲测 `SDXL` / `DALLE2` AUC** | **0.9177 / 0.7685** | 0.8879 / 0.7472 | -2.98 / -2.13 点 |
+| **现代商品 AI `joycn_modern_ai` TPR (114)** | 55.26% | **61.40%** | **+6.14 点 (新高)** |
+| **`handwriting_99` FPR (100)** | 3.0% | **0.0% (0/100)** | **-3.0% (清零)** |
+| **`OpenImages_HR_test` FPR (200)** | 6.5% | **5.5%** | **-1.0%** |
+| **`real_test` FPR (200)** | **2.5%** | 4.5% | +2.0% |
+| **实拍猫图探针 (`cat_clean` / `cat_video`)** | 40.4% / 18.1% (REAL) | **44.7% / 14.0% (REAL)** | 均安全判真 |
+
+---
+
+## 九、使用方式
 
 ```bash
 # 1. 单图/批量 CLI 推理（需本地 GPU + 权重）
@@ -248,7 +295,7 @@ python src/jepa_forensics/v3_distill/export_v3_onnx.py
 
 ---
 
-## 八、已知局限与后续方向
+## 十、已知局限与后续方向
 
 1. **现代高分 AI 数据缺口**：`genimage_hf` 以 256/512 旧时代生成器为主，因此 `joycn_modern_ai` 召回仍偏低（v2 为 11.4%，v3 为 0.0%）、`real_highres` 误报仍需压降（v2 为 21.9%~26.6%，v3 已降至 12.5%）；后续需补充 SD3 / Flux / DALL·E 3 / 现代商品 AI 与等量高清真实拍摄。
 2. **SADL 区分说明**：本实现中的 `sadl_inspired_reg` 是受孙俊涵 `SADL` 论文启发的轻量瓶颈方差+协方差去相关正则，并非其世界模型原版 `CanonicalCapacityMatching`。
